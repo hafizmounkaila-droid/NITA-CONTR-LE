@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NITA Sa — Contrôle Permanent</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f8f8f6;--bg2:#fff;--bg3:#f0f0ed;
+  --text:#1a1a18;--text2:#5c5c58;--text3:#9a9a94;
+  --border:rgba(0,0,0,0.1);--border2:rgba(0,0,0,0.18);
+  --success-bg:#eaf3de;--success-text:#27500a;--success-border:rgba(99,153,34,0.3);
+  --danger-bg:#fcebeb;--danger-text:#791f1f;--danger-border:rgba(226,75,74,0.3);
+  --warning-bg:#faeeda;--warning-text:#633806;--warning-border:rgba(186,117,23,0.3);
+  --info-bg:#e6f1fb;--info-text:#0c447c;--info-border:rgba(55,138,221,0.3);
+  --purple:#534AB7;--purple-dark:#3C3489;--purple-bg:#EEEDFE;--purple-text:#3C3489;
+  --teal-bg:#E1F5EE;--teal-text:#085041;
+  --blue-bg:#E6F1FB;--blue-text:#0C447C;
+  --radius:8px;--radius-lg:12px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1c1a;--bg2:#242422;--bg3:#2a2a28;
+    --text:#f0f0ec;--text2:#a0a09a;--text3:#68685e;
+    --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.2);
+    --success-bg:#173404;--success-text:#C0DD97;
+    --danger-bg:#501313;--danger-text:#F7C1C1;
+    --warning-bg:#412402;--warning-text:#FAC775;
+    --info-bg:#042C53;--info-text:#B5D4F4;
+    --purple-bg:#26215C;--purple-text:#AFA9EC;
+    --teal-bg:#04342C;--teal-text:#9FE1CB;
+    --blue-bg:#042C53;--blue-text:#B5D4F4;
+  }
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+.sidebar{width:220px;background:var(--bg2);border-right:0.5px solid var(--border);height:100vh;position:fixed;top:0;left:0;display:flex;flex-direction:column;z-index:10;overflow-y:auto}
+.main{margin-left:220px;padding:24px;min-height:100vh}
+@media(max-width:700px){.sidebar{width:100%;height:auto;position:relative}.main{margin-left:0}}
+.logo{padding:18px 16px 14px;border-bottom:0.5px solid var(--border)}
+.logo-icon{width:34px;height:34px;border-radius:var(--radius);background:var(--purple);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-title{font-size:15px;font-weight:600;color:var(--text)}
+.logo-sub{font-size:11px;color:var(--text2);margin-top:2px}
+.nav-section{padding:10px 8px 4px}
+.nav-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;padding:0 8px;margin-bottom:6px}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--radius);cursor:pointer;font-size:13px;color:var(--text2);transition:.15s;user-select:none}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--bg3);color:var(--text);font-weight:500}
+.nav-item i{font-size:16px}
+.nbadge{margin-left:auto;background:var(--danger-bg);color:var(--danger-text);font-size:10px;padding:1px 6px;border-radius:10px;font-weight:600}
+.user-info{margin-top:auto;padding:12px 16px;border-top:0.5px solid var(--border)}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--info-bg);color:var(--info-text);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0}
+.avatar-sm{width:28px;height:28px;border-radius:50%;background:var(--info-bg);color:var(--info-text);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
+.page{display:none}.page.active{display:block}
+.page-title{font-size:18px;font-weight:600;color:var(--text);margin-bottom:4px}
+.page-desc{font-size:13px;color:var(--text2);margin-bottom:24px}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:20px}
+.stat-card{background:var(--bg3);border-radius:var(--radius);padding:14px 16px}
+.stat-label{font-size:11px;color:var(--text2);margin-bottom:6px}
+.stat-value{font-size:24px;font-weight:600;color:var(--text)}
+.stat-note{font-size:11px;color:var(--text3);margin-top:3px}
+.card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:20px;margin-bottom:16px}
+.card-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:800px){.two-col{grid-template-columns:1fr}}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+@media(max-width:900px){.three-col{grid-template-columns:1fr}}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:8px 12px;color:var(--text2);font-weight:500;border-bottom:0.5px solid var(--border);font-size:11px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+td{padding:10px 12px;border-bottom:0.5px solid var(--border);color:var(--text);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg3)}
+.pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap}
+.pill-success{background:var(--success-bg);color:var(--success-text)}
+.pill-danger{background:var(--danger-bg);color:var(--danger-text)}
+.pill-warning{background:var(--warning-bg);color:var(--warning-text)}
+.pill-info{background:var(--info-bg);color:var(--info-text)}
+.pill-gray{background:var(--bg3);color:var(--text2)}
+.rbadge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500}
+.r-admin{background:var(--purple-bg);color:var(--purple-text)}
+.r-chef{background:var(--teal-bg);color:var(--teal-text)}
+.r-agent{background:var(--blue-bg);color:var(--blue-text)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:var(--radius);font-size:13px;cursor:pointer;border:0.5px solid var(--border2);background:var(--bg2);color:var(--text);transition:.15s;font-family:inherit}
+.btn:hover{background:var(--bg3)}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--purple);color:#fff;border-color:var(--purple)}
+.btn-primary:hover{background:var(--purple-dark);border-color:var(--purple-dark)}
+.btn-danger{background:var(--danger-bg);color:var(--danger-text);border-color:var(--danger-border)}
+.actions-bar{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+input,select,textarea{width:100%;padding:8px 10px;border:0.5px solid var(--border2);border-radius:var(--radius);font-size:13px;background:var(--bg2);color:var(--text);font-family:inherit;outline:none;transition:.15s}
+input:focus,select:focus,textarea:focus{border-color:var(--purple);box-shadow:0 0 0 2px rgba(83,74,183,0.15)}
+.form-group{margin-bottom:14px}
+.form-label{font-size:12px;font-weight:500;color:var(--text2);margin-bottom:5px;display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:100;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg2);border-radius:var(--radius-lg);border:0.5px solid var(--border);padding:24px;width:460px;max-width:100%;max-height:90vh;overflow-y:auto}
+.modal-title{font-size:16px;font-weight:600;color:var(--text);margin-bottom:4px}
+.modal-desc{font-size:12px;color:var(--text2);margin-bottom:20px}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:0.5px solid var(--border)}
+.alert{padding:12px 14px;border-radius:var(--radius);font-size:13px;margin-bottom:14px;display:flex;gap:8px;align-items:flex-start}
+.alert-success{background:var(--success-bg);color:var(--success-text);border:0.5px solid var(--success-border)}
+.alert-danger{background:var(--danger-bg);color:var(--danger-text);border:0.5px solid var(--danger-border)}
+.alert-warning{background:var(--warning-bg);color:var(--warning-text);border:0.5px solid var(--warning-border)}
+.alert-info{background:var(--info-bg);color:var(--info-text);border:0.5px solid var(--info-border)}
+.progress-bar{height:6px;background:var(--bg3);border-radius:4px;overflow:hidden;margin-top:5px}
+.progress-fill{height:100%;border-radius:4px;transition:.4s}
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:20px}
+.login-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:36px 32px;width:380px;max-width:100%}
+.demo-row{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--text2);background:var(--bg3);padding:6px 10px;border-radius:var(--radius);cursor:pointer;transition:.15s}
+.demo-row:hover{background:var(--border)}
+</style>
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="login-card">
+    <div style="text-align:center;margin-bottom:28px">
+      <div style="width:52px;height:52px;border-radius:var(--radius-lg);background:var(--purple);display:flex;align-items:center;justify-content:center;margin:0 auto 14px">
+        <i class="ti ti-building-bank" style="font-size:26px;color:#fff"></i>
+      </div>
+      <div style="font-size:20px;font-weight:700;color:var(--text)">NITA Sa</div>
+      <div style="font-size:12px;color:var(--text2);margin-top:3px">Plateforme de contrôle permanent</div>
+    </div>
+    <div id="loginAlert"></div>
+    <div class="form-group">
+      <label class="form-label">Identifiant</label>
+      <input type="text" id="loginUser" placeholder="Entrez votre identifiant" value="admin">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Mot de passe</label>
+      <input type="password" id="loginPass" placeholder="••••••••" value="admin123" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:6px" onclick="doLogin()">
+      <i class="ti ti-login"></i> Se connecter
+    </button>
+    <div style="margin-top:20px;padding-top:16px;border-top:0.5px solid var(--border)">
+      <p style="font-size:11px;color:var(--text3);text-align:center;margin-bottom:8px">Comptes de démonstration — cliquer pour remplir</p>
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <div class="demo-row" onclick="fillLogin('admin','admin123')">
+          <span><span class="rbadge r-admin">Administrateur</span>&nbsp; admin</span><span style="font-family:monospace">admin123</span>
+        </div>
+        <div class="demo-row" onclick="fillLogin('chef1','chef123')">
+          <span><span class="rbadge r-chef">Chef d'équipe</span>&nbsp; chef1</span><span style="font-family:monospace">chef123</span>
+        </div>
+        <div class="demo-row" onclick="fillLogin('agent1','agent123')">
+          <span><span class="rbadge r-agent">Agent</span>&nbsp; agent1</span><span style="font-family:monospace">agent123</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="mainApp" style="display:none">
+  <div style="display:flex;min-height:100vh">
+    <div class="sidebar" id="sidebar">
+      <div class="logo">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="logo-icon"><i class="ti ti-building-bank" style="font-size:18px;color:#fff"></i></div>
+          <div>
+            <div class="logo-title">NITA Sa</div>
+            <div class="logo-sub">Contrôle permanent</div>
+          </div>
+        </div>
+      </div>
+      <div id="navMenu" style="flex:1"></div>
+      <div class="user-info">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="avatar" id="sidebarAvatar">AD</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="sidebarName">Administrateur</div>
+            <div style="font-size:11px;color:var(--text2)" id="sidebarRole">Admin</div>
+          </div>
+          <button class="btn" style="padding:6px 8px;border:none;background:transparent" onclick="doLogout()" title="Déconnexion">
+            <i class="ti ti-logout" style="font-size:16px"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="main" id="mainContent"></div>
+  </div>
+</div>
+
+<!-- Modal Utilisateur -->
+<div class="modal-overlay" id="userModal">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">Créer un compte</div>
+    <div class="modal-desc" id="modalDesc">Renseigner les informations du nouvel utilisateur</div>
+    <div id="modalAlert"></div>
+    <div class="form-group">
+      <label class="form-label">Nom complet *</label>
+      <input type="text" id="fName" placeholder="Prénom Nom">
+    </div>
+    <div class="grid2">
+      <div class="form-group">
+        <label class="form-label">Identifiant *</label>
+        <input type="text" id="fUsername" placeholder="login">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Rôle *</label>
+        <select id="fRole">
+          <option value="agent">Agent</option>
+          <option value="chef">Chef d'équipe</option>
+          <option value="admin">Administrateur</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email *</label>
+      <input type="email" id="fEmail" placeholder="email@nita.ne">
+    </div>
+    <div class="grid2">
+      <div class="form-group">
+        <label class="form-label">Téléphone</label>
+        <input type="text" id="fPhone" placeholder="+227 XX XX XX XX">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mot de passe *</label>
+        <input type="password" id="fPassword" placeholder="••••••••">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Annuler</button>
+      <button class="btn btn-primary" onclick="saveUser()"><i class="ti ti-check"></i> Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Contrôle -->
+<div class="modal-overlay" id="controlModal">
+  <div class="modal" style="width:520px">
+    <div class="modal-title">Nouvelle fiche de contrôle</div>
+    <div class="modal-desc">Créer un contrôle opérationnel</div>
+    <div class="grid2">
+      <div class="form-group">
+        <label class="form-label">Type de contrôle</label>
+        <select id="cType">
+          <option>Vérification transactions</option>
+          <option>Contrôle conformité KYC</option>
+          <option>Audit caisse</option>
+          <option>Contrôle LCB-FT</option>
+          <option>Vérification procédures</option>
+          <option>Contrôle interne</option>
+          <option>Audit de conformité</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Agent contrôlé</label>
+        <select id="cAgent"></select>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input type="text" id="cDate" placeholder="jj/mm/aaaa">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Niveau de risque</label>
+        <select id="cRisk">
+          <option value="faible">🟢 Faible</option>
+          <option value="moyen">🟡 Moyen</option>
+          <option value="élevé">🔴 Élevé</option>
+          <option value="critique">⛔ Critique</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Observations</label>
+      <textarea id="cObs" rows="3" style="resize:vertical" placeholder="Détails et observations du contrôle effectué..."></textarea>
+    </div>
+    <div class="grid2">
+      <div class="form-group">
+        <label class="form-label">Statut</label>
+        <select id="cStatus">
+          <option value="conforme">✅ Conforme</option>
+          <option value="non-conforme">❌ Non conforme</option>
+          <option value="en-cours">⏳ En cours</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Action corrective</label>
+        <input type="text" id="cAction" placeholder="Action requise (si non conforme)">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeControlModal()">Annuler</button>
+      <button class="btn btn-primary" onclick="saveControl()"><i class="ti ti-check"></i> Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let users=[
+  {id:1,name:'Moussa Diallo',username:'admin',password:'admin123',role:'admin',email:'admin@nita.ne',phone:'+227 90 00 00 01',active:true,created:'01/01/2025'},
+  {id:2,name:'Aïssatou Maiga',username:'chef1',password:'chef123',role:'chef',email:'a.maiga@nita.ne',phone:'+227 90 00 00 02',active:true,created:'10/02/2025'},
+  {id:3,name:'Ibrahim Hamani',username:'chef2',password:'chef123',role:'chef',email:'i.hamani@nita.ne',phone:'+227 90 00 00 03',active:true,created:'15/02/2025'},
+  {id:4,name:'Fatoumata Sow',username:'agent1',password:'agent123',role:'agent',email:'f.sow@nita.ne',phone:'+227 90 00 00 04',active:true,created:'01/03/2025'},
+  {id:5,name:'Oumarou Issifi',username:'agent2',password:'agent123',role:'agent',email:'o.issifi@nita.ne',phone:'+227 90 00 00 05',active:true,created:'05/03/2025'},
+  {id:6,name:'Haoua Amadou',username:'agent3',password:'agent123',role:'agent',email:'h.amadou@nita.ne',phone:'+227 90 00 00 06',active:false,created:'10/03/2025'},
+];
+let controls=[
+  {id:1,type:'Vérification transactions',agent:'Fatoumata Sow',date:'15/05/2025',risk:'faible',status:'conforme',obs:'Toutes les transactions vérifiées, aucune anomalie détectée.',action:'',createdBy:'Aïssatou Maiga'},
+  {id:2,type:'Contrôle conformité KYC',agent:'Oumarou Issifi',date:'20/05/2025',risk:'moyen',status:'non-conforme',obs:'Dossiers KYC incomplets pour 3 clients.',action:'Mettre à jour les dossiers sous 7 jours.',createdBy:'Ibrahim Hamani'},
+  {id:3,type:'Audit caisse',agent:'Fatoumata Sow',date:'22/05/2025',risk:'faible',status:'conforme',obs:'Solde de caisse conforme au rapport journalier.',action:'',createdBy:'Aïssatou Maiga'},
+  {id:4,type:'Contrôle LCB-FT',agent:'Haoua Amadou',date:'25/05/2025',risk:'élevé',status:'en-cours',obs:"Analyse en cours sur 2 transactions suspectes.",action:'Rapport à soumettre sous 48h.',createdBy:'Ibrahim Hamani'},
+  {id:5,type:'Vérification procédures',agent:'Oumarou Issifi',date:'28/05/2025',risk:'moyen',status:'conforme',obs:'Procédures correctement appliquées.',action:'',createdBy:'Moussa Diallo'},
+  {id:6,type:'Contrôle interne',agent:'Fatoumata Sow',date:'29/05/2025',risk:'faible',status:'conforme',obs:'Contrôle interne satisfaisant.',action:'',createdBy:'Aïssatou Maiga'},
+];
+const ALERTS=[
+  {id:1,text:'2 dossiers KYC non conformes nécessitent une mise à jour urgente',type:'danger',date:'28/05/2025',by:'Ibrahim Hamani'},
+  {id:2,text:'Contrôle LCB-FT en attente de clôture — délai 48h',type:'warning',date:'25/05/2025',by:'Ibrahim Hamani'},
+  {id:3,text:'Audit mensuel planifié pour le 05/06/2025',type:'info',date:'29/05/2025',by:'Moussa Diallo'},
+  {id:4,text:'Nouvelle réglementation BCEAO entrée en vigueur',type:'info',date:'01/06/2025',by:'Moussa Diallo'},
+];
+let currentUser=null,editUserId=null,nextId=7,nextCtrlId=7;
+
+function ini(n){const p=(n||'').split(' ');return((p[0]||'')[0]+(p[1]||'')[0]).toUpperCase();}
+function rlabel(r){return{admin:'Administrateur',chef:"Chef d'équipe",agent:'Agent'}[r]||r;}
+function rcls(r){return{admin:'r-admin',chef:'r-chef',agent:'r-agent'}[r]||'r-agent';}
+function sPill(s){const m={'conforme':'pill-success','non-conforme':'pill-danger','en-cours':'pill-warning'};return`<span class="pill ${m[s]||'pill-gray'}">${s}</span>`;}
+function rPill(r){const m={faible:'pill-success',moyen:'pill-warning','élevé':'pill-danger',critique:'pill-danger'};return`<span class="pill ${m[r]||'pill-gray'}">${r}</span>`;}
+function today(){return new Date().toLocaleDateString('fr-FR');}
+function fillLogin(u,p){document.getElementById('loginUser').value=u;document.getElementById('loginPass').value=p;}
+
+const NAV={
+  admin:[
+    {id:'dashboard',icon:'ti-dashboard',label:'Tableau de bord'},
+    {id:'users',icon:'ti-users',label:'Gestion comptes'},
+    {id:'controls',icon:'ti-clipboard-check',label:'Contrôles'},
+    {id:'alerts',icon:'ti-bell',label:'Alertes',badge:ALERTS.length},
+    {id:'reports',icon:'ti-chart-bar',label:'Rapports & Stats'},
+  ],
+  chef:[
+    {id:'dashboard',icon:'ti-dashboard',label:'Tableau de bord'},
+    {id:'controls',icon:'ti-clipboard-check',label:'Contrôles'},
+    {id:'alerts',icon:'ti-bell',label:'Alertes',badge:2},
+    {id:'reports',icon:'ti-chart-bar',label:'Rapports'},
+  ],
+  agent:[
+    {id:'dashboard',icon:'ti-dashboard',label:'Mon tableau de bord'},
+    {id:'mycontrols',icon:'ti-clipboard-list',label:'Mes contrôles'},
+  ]
+};
+
+function buildNav(r){
+  return`<div class="nav-section"><div class="nav-label">Navigation</div>
+  ${(NAV[r]||NAV.agent).map(i=>`<div class="nav-item" onclick="showPage('${i.id}',this)" data-page="${i.id}">
+    <i class="ti ${i.icon}"></i>${i.label}
+    ${i.badge?`<span class="nbadge">${i.badge}</span>`:''}
+  </div>`).join('')}</div>`;
+}
+
+function showPage(id,el){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const target=el||document.querySelector(`[data-page="${id}"]`);
+  if(target)target.classList.add('active');
+  const pages={dashboard:renderDashboard,users:renderUsers,controls:renderControls,mycontrols:renderMyControls,alerts:renderAlerts,reports:renderReports};
+  if(pages[id])pages[id]();
+  else renderDashboard();
+}
+
+function doLogin(){
+  const u=document.getElementById('loginUser').value.trim();
+  const p=document.getElementById('loginPass').value.trim();
+  const found=users.find(x=>x.username===u&&x.password===p&&x.active);
+  if(!found){
+    document.getElementById('loginAlert').innerHTML=`<div class="alert alert-danger"><i class="ti ti-alert-circle"></i> Identifiant ou mot de passe incorrect.</div>`;
+    return;
+  }
+  currentUser=found;
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('mainApp').style.display='block';
+  document.getElementById('sidebarAvatar').textContent=ini(found.name);
+  document.getElementById('sidebarName').textContent=found.name;
+  document.getElementById('sidebarRole').textContent=rlabel(found.role);
+  document.getElementById('navMenu').innerHTML=buildNav(found.role);
+  renderDashboard();
+  document.querySelector('.nav-item').classList.add('active');
+}
+
+function doLogout(){
+  currentUser=null;
+  document.getElementById('loginAlert').innerHTML='';
+  document.getElementById('mainApp').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+}
+
+function renderDashboard(){
+  const r=currentUser.role;
+  const myCtrl=r==='agent'?controls.filter(c=>c.agent===currentUser.name):controls;
+  const total=myCtrl.length,conf=myCtrl.filter(c=>c.status==='conforme').length;
+  const nc=myCtrl.filter(c=>c.status==='non-conforme').length;
+  const ec=myCtrl.filter(c=>c.status==='en-cours').length;
+  const hi=myCtrl.filter(c=>['élevé','critique'].includes(c.risk)).length;
+  const rate=total?Math.round(conf/total*100):0;
+  let extra='';
+  if(r==='admin'){
+    extra=`<div class="three-col">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-users"></i>Comptes actifs</div>
+        ${users.filter(u=>u.active).map(u=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+          <div class="avatar-sm">${ini(u.name)}</div>
+          <div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${u.name}</div></div>
+          <span class="rbadge ${rcls(u.role)}">${rlabel(u.role)}</span>
+        </div>`).join('')}
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-alert-triangle"></i>Alertes actives</div>
+        ${ALERTS.map(a=>`<div class="alert alert-${a.type}" style="margin-bottom:8px;padding:8px 10px;font-size:12px"><i class="ti ti-${a.type==='danger'?'alert-circle':a.type==='warning'?'alert-triangle':'info-circle'}"></i>${a.text}</div>`).join('')}
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-chart-pie"></i>Répartition des statuts</div>
+        ${[['Conformes',conf,'success'],['Non conformes',nc,'danger'],['En cours',ec,'warning']].map(([l,v,c])=>`<div style="margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+            <span style="color:var(--text2)">${l}</span><span style="font-weight:600">${v}/${total}</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${total?Math.round(v/total*100):0}%;background:var(--${c}-bg);border:1px solid var(--${c}-border)"></div></div>
+        </div>`).join('')}
+        <div style="margin-top:16px;padding-top:12px;border-top:0.5px solid var(--border);font-size:13px;text-align:center">
+          Taux conformité <span style="font-size:20px;font-weight:700;color:${rate>=80?'var(--success-text)':rate>=50?'var(--warning-text)':'var(--danger-text)'}">${rate}%</span>
+        </div>
+      </div>
+    </div>`;
+  }
+  if(r==='chef'){
+    extra=`<div class="two-col">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-chart-pie"></i>Statuts des contrôles</div>
+        ${[['Conformes',conf,'success'],['Non conformes',nc,'danger'],['En cours',ec,'warning']].map(([l,v,c])=>`<div style="margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--text2)">${l}</span><span style="font-weight:600">${v}/${total}</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${total?Math.round(v/total*100):0}%;background:var(--${c}-bg);border:1px solid var(--${c}-border)"></div></div>
+        </div>`).join('')}
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-bell"></i>Alertes récentes</div>
+        ${ALERTS.slice(0,3).map(a=>`<div class="alert alert-${a.type}" style="margin-bottom:8px;font-size:12px"><i class="ti ti-${a.type==='danger'?'alert-circle':a.type==='warning'?'alert-triangle':'info-circle'}"></i>${a.text}</div>`).join('')}
+      </div>
+    </div>`;
+  }
+  if(r==='agent'){
+    extra=`<div class="card">
+      <div class="card-title"><i class="ti ti-clipboard-list"></i>Mes derniers contrôles</div>
+      <div class="table-wrap"><table><thead><tr><th>Type</th><th>Date</th><th>Risque</th><th>Statut</th></tr></thead><tbody>
+      ${myCtrl.slice(0,5).map(c=>`<tr><td>${c.type}</td><td>${c.date}</td><td>${rPill(c.risk)}</td><td>${sPill(c.status)}</td></tr>`).join('')}
+      ${!myCtrl.length?'<tr><td colspan="4" style="text-align:center;color:var(--text3);padding:20px">Aucun contrôle enregistré</td></tr>':''}
+      </tbody></table></div>
+    </div>`;
+  }
+  document.getElementById('mainContent').innerHTML=`<div class="page active">
+    <div><div class="page-title">Tableau de bord</div>
+    <div class="page-desc">Bienvenue, ${currentUser.name} — ${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div></div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Total contrôles</div><div class="stat-value">${total}</div><div class="stat-note">Depuis le début</div></div>
+      <div class="stat-card"><div class="stat-label">Conformes</div><div class="stat-value" style="color:var(--success-text)">${conf}</div><div class="stat-note">Résultats positifs</div></div>
+      <div class="stat-card"><div class="stat-label">Non conformes</div><div class="stat-value" style="color:var(--danger-text)">${nc}</div><div class="stat-note">Nécessitent action</div></div>
+      <div class="stat-card"><div class="stat-label">Risques élevés</div><div class="stat-value" style="color:var(--warning-text)">${hi}</div><div class="stat-note">À surveiller</div></div>
+    </div>${extra}
+  </div>`;
+}
+
+function renderUsers(){
+  if(currentUser.role!=='admin'){renderDashboard();return;}
+  document.getElementById('mainContent').innerHTML=`<div class="page active">
+    <div class="page-title">Gestion des comptes</div>
+    <div class="page-desc">Créer et gérer les comptes agents et chefs d'équipe</div>
+    <div class="actions-bar">
+      <input type="text" style="max-width:260px" placeholder="Rechercher par nom, login…" oninput="filterUsers(this.value)">
+      <select style="max-width:160px" onchange="filterUsers('',this.value)">
+        <option value="">Tous les rôles</option>
+        <option value="admin">Administrateur</option>
+        <option value="chef">Chef d'équipe</option>
+        <option value="agent">Agent</option>
+      </select>
+      <button class="btn btn-primary" onclick="openModal()"><i class="ti ti-plus"></i> Nouveau compte</button>
+    </div>
+    <div class="card"><div class="table-wrap">
+      <table><thead><tr><th>Nom</th><th>Login</th><th>Rôle</th><th>Email</th><th>Téléphone</th><th>Créé le</th><th>Statut</th><th>Actions</th></tr></thead>
+      <tbody id="usersTbody"></tbody></table>
+    </div></div>
+  </div>`;
+  renderUsersTable(users);
+}
+
+function renderUsersTable(list){
+  const tb=document.getElementById('usersTbody');
+  if(!tb)return;
+  tb.innerHTML=list.map(u=>`<tr>
+    <td><div style="display:flex;align-items:center;gap:8px"><div class="avatar-sm">${ini(u.name)}</div>${u.name}</div></td>
+    <td><code style="font-size:12px;background:var(--bg3);padding:2px 6px;border-radius:4px">${u.username}</code></td>
+    <td><span class="rbadge ${rcls(u.role)}">${rlabel(u.role)}</span></td>
+    <td style="color:var(--text2);font-size:12px">${u.email}</td>
+    <td style="color:var(--text2);font-size:12px">${u.phone||'—'}</td>
+    <td style="color:var(--text2)">${u.created}</td>
+    <td>${u.active?'<span class="pill pill-success">Actif</span>':'<span class="pill pill-danger">Inactif</span>'}</td>
+    <td><div style="display:flex;gap:4px">
+      <button class="btn" style="padding:5px 8px" onclick="editUser(${u.id})" title="Modifier"><i class="ti ti-edit" style="font-size:14px"></i></button>
+      <button class="btn" style="padding:5px 8px" onclick="toggleUser(${u.id})" title="${u.active?'Désactiver':'Activer'}"><i class="ti ti-${u.active?'user-off':'user-check'}" style="font-size:14px"></i></button>
+      ${u.id!==currentUser.id?`<button class="btn btn-danger" style="padding:5px 8px" onclick="delUser(${u.id})" title="Supprimer"><i class="ti ti-trash" style="font-size:14px"></i></button>`:''}
+    </div></td>
+  </tr>`).join('');
+}
+
+let _searchQ='',_roleF='';
+function filterUsers(q,role){
+  if(q!==undefined)_searchQ=q;
+  if(role!==undefined)_roleF=role;
+  let f=users;
+  if(_searchQ)f=f.filter(u=>u.name.toLowerCase().includes(_searchQ.toLowerCase())||u.username.toLowerCase().includes(_searchQ.toLowerCase())||u.email.toLowerCase().includes(_searchQ.toLowerCase()));
+  if(_roleF)f=f.filter(u=>u.role===_roleF);
+  renderUsersTable(f);
+}
+
+function openModal(id){
+  editUserId=id||null;
+  ['fName','fUsername','fEmail','fPhone','fPassword'].forEach(x=>document.getElementById(x).value='');
+  document.getElementById('fRole').value='agent';
+  document.getElementById('modalAlert').innerHTML='';
+  if(id){
+    const u=users.find(x=>x.id===id);
+    document.getElementById('modalTitle').textContent='Modifier le compte';
+    document.getElementById('modalDesc').textContent='Mettre à jour les informations';
+    document.getElementById('fName').value=u.name;
+    document.getElementById('fUsername').value=u.username;
+    document.getElementById('fEmail').value=u.email;
+    document.getElementById('fPhone').value=u.phone||'';
+    document.getElementById('fRole').value=u.role;
+    document.getElementById('fPassword').placeholder='Laisser vide = inchangé';
+  } else {
+    document.getElementById('modalTitle').textContent='Créer un compte';
+    document.getElementById('modalDesc').textContent='Renseigner les informations du nouvel utilisateur';
+    document.getElementById('fPassword').placeholder='••••••••';
+  }
+  document.getElementById('userModal').classList.add('open');
+}
+function closeModal(){document.getElementById('userModal').classList.remove('open');}
+function editUser(id){openModal(id);}
+function toggleUser(id){const u=users.find(x=>x.id===id);if(u){u.active=!u.active;renderUsersTable(users);}}
+function delUser(id){if(confirm('Supprimer ce compte définitivement ?')){users=users.filter(x=>x.id!==id);renderUsersTable(users);}}
+
+function saveUser(){
+  const name=document.getElementById('fName').value.trim();
+  const username=document.getElementById('fUsername').value.trim();
+  const email=document.getElementById('fEmail').value.trim();
+  const phone=document.getElementById('fPhone').value.trim();
+  const password=document.getElementById('fPassword').value.trim();
+  const role=document.getElementById('fRole').value;
+  if(!name||!username||!email){
+    document.getElementById('modalAlert').innerHTML=`<div class="alert alert-danger"><i class="ti ti-alert-circle"></i> Veuillez remplir tous les champs obligatoires.</div>`;return;
+  }
+  if(!editUserId&&!password){
+    document.getElementById('modalAlert').innerHTML=`<div class="alert alert-danger"><i class="ti ti-alert-circle"></i> Le mot de passe est requis.</div>`;return;
+  }
+  if(editUserId){
+    const u=users.find(x=>x.id===editUserId);
+    Object.assign(u,{name,username,email,phone,role});
+    if(password)u.password=password;
+  } else {
+    if(users.find(x=>x.username===username)){
+      document.getElementById('modalAlert').innerHTML=`<div class="alert alert-danger"><i class="ti ti-alert-circle"></i> Cet identifiant existe déjà.</div>`;return;
+    }
+    users.push({id:nextId++,name,username,password,role,email,phone,active:true,created:today()});
+  }
+  closeModal();renderUsersTable(users);
+}
+
+function renderControls(){
+  document.getElementById('mainContent').innerHTML=`<div class="page active">
+    <div class="page-title">Contrôles opérationnels</div>
+    <div class="page-desc">Suivi de l'ensemble des fiches de contrôle</div>
+    <div class="actions-bar">
+      <select id="ctrlFilter" onchange="filterCtrl()" style="max-width:170px">
+        <option value="">Tous les statuts</option>
+        <option value="conforme">Conforme</option>
+        <option value="non-conforme">Non conforme</option>
+        <option value="en-cours">En cours</option>
+      </select>
+      <select id="ctrlRisk" onchange="filterCtrl()" style="max-width:140px">
+        <option value="">Tout risque</option>
+        <option value="faible">Faible</option>
+        <option value="moyen">Moyen</option>
+        <option value="élevé">Élevé</option>
+        <option value="critique">Critique</option>
+      </select>
+      <div style="flex:1"></div>
+      ${currentUser.role!=='agent'?`<button class="btn btn-primary" onclick="openControlModal()"><i class="ti ti-plus"></i> Nouveau contrôle</button>`:''}
+    </div>
+    <div class="card"><div class="table-wrap">
+      <table><thead><tr><th>Type</th><th>Agent</th><th>Date</th><th>Risque</th><th>Statut</th><th>Par</th><th>Action corrective</th></tr></thead>
+      <tbody id="ctrlTbody"></tbody></table>
+    </div></div>
+  </div>`;
+  renderCtrlTable(controls);
+}
+
+function renderCtrlTable(list){
+  const tb=document.getElementById('ctrlTbody');
+  if(!tb)return;
+  tb.innerHTML=list.map(c=>`<tr>
+    <td style="font-size:12px;max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.type}</td>
+    <td>${c.agent}</td>
+    <td style="white-space:nowrap;color:var(--text2)">${c.date}</td>
+    <td>${rPill(c.risk)}</td>
+    <td>${sPill(c.status)}</td>
+    <td style="font-size:12px;color:var(--text2)">${c.createdBy}</td>
+    <td style="font-size:12px;color:var(--text2);max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${c.action}">${c.action||'—'}</td>
+  </tr>`).join('');
+  if(!list.length)tb.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:24px">Aucun contrôle trouvé</td></tr>';
+}
+
+function filterCtrl(){
+  let s=(document.getElementById('ctrlFilter')||{}).value||'';
+  let r=(document.getElementById('ctrlRisk')||{}).value||'';
+  let f=controls;
+  if(s)f=f.filter(c=>c.status===s);
+  if(r)f=f.filter(c=>c.risk===r);
+  renderCtrlTable(f);
+}
+
+function renderMyControls(){
+  const mine=controls.filter(c=>c.agent===currentUser.name);
+  document.getElementById('mainContent').innerHTML=`<div class="page active">
+    <div class="page-title">Mes contrôles</div>
+    <div class="page-desc">Historique de vos fiches de contrôle personnelles</div>
+    <div class="card"><div class="table-wrap">
+      <table><thead><tr><th>Type</th><th>Date</th><th>Risque</th><th>Statut</th><th>Observations</th></tr></thead>
+      <tbody>${mine.map(c=>`<tr><td style="font-size:12px">${c.type}</td><td>${c.date}</td><td>${rPill(c.risk)}</td><td>${sPill(c.status)}</td><td style="font-size:12px;color:var(--text2)">${c.obs}</td></tr>`).join('')}
+      ${!mine.length?'<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:24px">Aucun contrôle trouvé</td></tr>':''}
+      </tbody></table>
+    </div></div>
+  </div>`;
+}
+
+function renderAlerts(){
+  document.getElementById('mainContent').innerHTML=`<div class="page active">
+    <div class="page-title">Alertes & Notifications</div>
+    <div class="page-desc">Alertes actives nécessitant votre attention</div>
+    ${ALERTS.map(a=>`<div class="alert alert-${a.type}" style="margin-bottom:12px;border-radius:var(--radius-lg);padding:14px 18px">
+      <i class="ti ti-${a.type==='danger'?'alert-circle':a.type==='warning'?'alert-triangle':'info-circle'}" style="font-size:18px;flex-shrink:0"></i>
+      <div>
+        <div style="font-size:13px;font-weight:500">${a.text}</div>
+        <div style="font-size:11px;margin-top:3px;opacity:.7">${a.date} — ${a.by}</div>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+function renderReports(){
+  const total=controls.length,conf=controls.filter(c=>c.status==='conforme').length;
+  const nc=controls.filter(c=>c.status==='non-conforme').length,ec=controls.filter(c=>c.status==='en-cours').length;
+  const rate=total?Math.round(conf/total*100):0;
+  const byType={},byAgent={};
+  controls.forEach(c=>{byType[c.type]=(byType[c.type]||0)+1;byAgent[c.agent]=(byAgent[c.agent]||0)+1;});
+  document.getElementById('mainContent').innerHTML=`<div class="page active">
+    <div class="page-title">Rapports & Statistiques</div>
+    <div class="page-desc">Synthèse des activités de contrôle permanent</div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title"><i class="ti ti-report-analytics"></i>Taux de conformité global</div>
+      <div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap">
+        <div style="font-size:52px;font-weight:700;color:${rate>=80?'var(--success-text)':rate>=50?'var(--warning-text)':'var(--danger-text)'}">${rate}%</div>
+        <div style="flex:1;min-width:200px">
+          <div style="font-size:13px;color:var(--text2);margin-bottom:8px">${conf} contrôles conformes sur ${total} effectués</div>
+          <div class="progress-bar" style="height:12px"><div class="progress-fill" style="width:${rate}%;background:${rate>=80?'var(--success-bg)':rate>=50?'var(--warning-bg)':'var(--danger-bg)'};border:1px solid ${rate>=80?'var(--success-border)':rate>=50?'var(--warning-border)':'var(--danger-border)'}"></div></div>
+          <div style="display:flex;gap:16px;margin-top:12px">
+            ${[['Conformes',conf,'success'],['Non conformes',nc,'danger'],['En cours',ec,'warning']].map(([l,v,c])=>`<div style="text-align:center">
+              <div style="font-size:18px;font-weight:600;color:var(--${c}-text)">${v}</div>
+              <div style="font-size:11px;color:var(--text2)">${l}</div>
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-chart-bar"></i>Contrôles par type</div>
+        ${Object.entries(byType).sort((a,b)=>b[1]-a[1]).map(([t,v])=>`<div style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--text2)">${t}</span><span style="font-weight:600">${v}</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${Math.round(v/total*100)}%;background:var(--purple)"></div></div>
+        </div>`).join('')}
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-user-check"></i>Contrôles par agent</div>
+        ${Object.entries(byAgent).sort((a,b)=>b[1]-a[1]).map(([a,v])=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <div class="avatar-sm">${ini(a)}</div>
+          <div style="flex:1">
+            <div style="font-size:12px;font-weight:500;margin-bottom:3px">${a}</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${Math.round(v/total*100)}%;background:var(--success-bg);border:1px solid var(--success-border)"></div></div>
+          </div>
+          <span style="font-size:12px;font-weight:600;min-width:20px;text-align:right">${v}</span>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function openControlModal(){
+  document.getElementById('cAgent').innerHTML=users.filter(u=>u.role==='agent'&&u.active).map(u=>`<option>${u.name}</option>`).join('');
+  document.getElementById('cDate').value=today();
+  document.getElementById('cObs').value='';
+  document.getElementById('cAction').value='';
+  document.getElementById('controlModal').classList.add('open');
+}
+function closeControlModal(){document.getElementById('controlModal').classList.remove('open');}
+function saveControl(){
+  const type=document.getElementById('cType').value;
+  const agent=document.getElementById('cAgent').value;
+  const date=document.getElementById('cDate').value;
+  const risk=document.getElementById('cRisk').value;
+  const obs=document.getElementById('cObs').value.trim();
+  const status=document.getElementById('cStatus').value;
+  const action=document.getElementById('cAction').value.trim();
+  if(!obs){alert('Veuillez saisir les observations.');return;}
+  controls.unshift({id:nextCtrlId++,type,agent,date,risk,status,obs,action,createdBy:currentUser.name});
+  closeControlModal();renderControls();
+}
+</script>
+</body>
+</html>
